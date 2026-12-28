@@ -1,0 +1,40 @@
+{
+  "approvals": {
+    "related": "pass",
+    "sibling": "deny",
+    "wrong": "deny",
+    "denied": "deny",
+    "moved": "pass"
+  },
+  "calendar": {
+    "dandy": "accept",
+    "unsupportedClaim": {
+      "pass": false,
+      "fail": true,
+      "otherPassThenFail": false
+    }
+  },
+  "inspection": {
+    "included": {
+      "actor": "attributed",
+      "fee": "contradicted",
+      "collector": "unknown"
+    },
+    "separate": {
+      "actor": "attributed",
+      "fee": "supported",
+      "collector": "unauthorized"
+    },
+    "corrected": {
+      "actor": "unresolved",
+      "fee": "supported",
+      "collector": "unauthorized"
+    }
+  },
+  "timeouts": [
+    "flow.error_burst",
+    "flow.runtime_error",
+    "metric.error_burst_score_floor",
+    "exogenous_error_burst"
+  ]
+}

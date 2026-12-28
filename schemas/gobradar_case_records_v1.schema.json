@@ -1,0 +1,48 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"goblinradar:schemas:case-records:v1",
+  "type":"object", "additionalProperties":false,
+  "required":["schema_version","as_of","subject","sources","entries"],
+  "properties":{
+    "schema_version":{"const":"goblinradar.case-records.v1"},
+    "as_of":{"$ref":"#/$defs/date"},
+    "subject":{"$ref":"#/$defs/id"},
+    "sources":{"type":"array","maxItems":64,"items":{
+      "type":"object","additionalProperties":false,
+      "required":["id","origin","observer","date","text","type"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"origin":{"$ref":"#/$defs/label"},
+        "type":{"enum":["decision","admission","identity","agreement","issuer","authority","settlement","reported"]},
+        "observer":{"$ref":"#/$defs/label"},"date":{"$ref":"#/$defs/date"},
+        "text":{"type":"string","minLength":1,"maxLength":16000}
+      }
+    }},
+    "entries":{"type":"array","maxItems":96,"items":{
+      "type":"object","additionalProperties":false,
+      "required":["id","kind","source","quote"],
+      "properties":{
+        "id":{"$ref":"#/$defs/id"},"source":{"$ref":"#/$defs/id"},
+        "quote":{"$ref":"#/$defs/label"},"until":{"$ref":"#/$defs/date"},
+        "kind":{"enum":["deceit","allegation","identity","correction","fact","contradiction","terms","collection","pattern"]},
+        "actor":{"$ref":"#/$defs/id"},"alias":{"$ref":"#/$defs/id"},
+        "relation":{"enum":["same_person","possible","different_person","shared_account"]},
+        "supersedes":{"$ref":"#/$defs/id"},
+        "request":{"$ref":"#/$defs/label"},
+        "authority_source":{"$ref":"#/$defs/id"},
+        "basis":{"enum":["agreement","rule","statement","included","settled","optional","excluded"]},
+        "amount":{"type":"string","pattern":"^(EUR|USD|GBP) [0-9]{1,10}([.][0-9]{2})?$"},
+        "due":{"$ref":"#/$defs/date"},
+        "destination":{"$ref":"#/$defs/label"},
+        "authority":{"enum":["authorized","unauthorized"]},
+        "observation":{"$ref":"#/$defs/label"},
+        "hypothesis":{"$ref":"#/$defs/label"},
+        "confidence":{"type":"number","minimum":0,"maximum":1}
+      }
+    }}
+  },
+  "$defs":{
+    "id":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"},
+    "label":{"type":"string","minLength":1,"maxLength":500,"pattern":"\\S"},
+    "date":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  }
+}

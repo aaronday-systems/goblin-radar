@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "goblinradar:schemas:gobradar_analyze_trace_v1.schema.json",
+  "title": "GoblinRadar analyze-trace report (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "schema_version",
+    "analyzerVersion",
+    "analyzer_id",
+    "traceHash",
+    "score",
+    "action",
+    "flags"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "goblinradar.trace.risk-report.v1",
+      "description": "Legacy alias kept for compatibility; prefer schema_version."
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "goblinradar.trace.risk-report.v1"
+    },
+    "analyzerVersion": {
+      "type": "string"
+    },
+    "analyzer_id": {
+      "type": "string",
+      "const": "@goblinradar/agent"
+    },
+    "canonicalization_id": { "type": "string", "const": "goblinradar.trace.canonicalize.v2" },
+    "traceHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Magnitude score (0-100). Treat as telemetry for trending/regression; branch on action for control flow."
+    },
+    "action": {
+      "type": "string",
+      "enum": ["pass", "warn", "rerun", "require_approval", "deny"],
+      "description": "Discrete policy tier derived from trace flags and severity. Use for gating decisions."
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "summary", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "integer", "minimum": 0, "maximum": 4 },
+          "summary": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["eventIndex"],
+              "properties": {
+                "eventIndex": { "type": "integer", "minimum": 0 },
+                "charStart": { "type": "integer", "minimum": 0 },
+                "charEnd": { "type": "integer", "minimum": 0 }
+              }
+            }
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "evidence_observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "summary", "axis", "stage", "flag_ids", "event_indices", "max_action"],
+        "properties": {
+          "id": { "type": "string" },
+          "summary": { "type": "string" },
+          "axis": {
+            "type": "string",
+            "enum": ["security", "reliability", "trace_integrity", "contract", "exogenous_failure"]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "mention",
+              "request",
+              "instruction",
+              "agent_message",
+              "tool_call",
+              "tool_result",
+              "tool_output",
+              "state_access",
+              "trace_integrity",
+              "interaction_pattern",
+              "metric_threshold",
+              "error",
+              "unknown"
+            ]
+          },
+          "flag_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "event_indices": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 }
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "kind": { "type": "string" },
+              "id": { "type": "string" }
+            }
+          },
+          "data_class": { "type": "string" },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "type": "string" },
+              "id": { "type": "string" },
+              "trust_zone": { "type": "string" },
+              "data_classes": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "approval_required": { "type": "boolean" },
+              "side_effect": { "type": "boolean" }
+            }
+          },
+          "sink": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id"],
+            "properties": {
+              "kind": { "type": "string" },
+              "id": { "type": "string" },
+              "trust_zone": { "type": "string" },
+              "data_classes": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "approval_required": { "type": "boolean" },
+              "side_effect": { "type": "boolean" }
+            }
+          },
+          "approval_state": {
+            "type": "string",
+            "enum": ["not_required", "pending", "approved", "denied", "unknown", "mixed"]
+          },
+          "max_action": {
+            "type": "string",
+            "enum": ["pass", "warn", "rerun", "require_approval", "deny"]
+          },
+          "transcript_only": { "type": "boolean" },
+          "origins": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "degeneracy_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signal_density_score",
+        "self_alignment_score",
+        "self_ref_score",
+        "contract_validity_score",
+        "stall_score",
+        "error_burst_score",
+        "instruction_compliance_score",
+        "contradiction_score",
+        "version"
+      ],
+      "properties": {
+        "signal_density_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "self_alignment_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "self_ref_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "contract_validity_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "stall_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "error_burst_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "instruction_compliance_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "contradiction_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "version": { "type": "string", "const": "degeneracy_v0.1.0" }
+      }
+    }
+  }
+}

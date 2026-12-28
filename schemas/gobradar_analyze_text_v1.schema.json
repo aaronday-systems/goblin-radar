@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "goblinradar:schemas:gobradar_analyze_text_v1.schema.json",
+  "title": "GoblinRadar analyze-text report (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "schema_version",
+    "analyzer_id",
+    "answer_hash",
+    "metrics",
+    "degeneracy_metrics",
+    "flags",
+    "risk_level",
+    "action_recommendation",
+    "repair_directive",
+    "policy_version",
+    "analyzer_version"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "DegeneracyReportV1"
+    },
+    "version": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "goblinradar.degeneracy.report.v1"
+    },
+    "analyzer_id": {
+      "type": "string",
+      "const": "@goblinradar/degeneracy"
+    },
+    "prompt_hash": {
+      "type": "string"
+    },
+    "answer_hash": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repetition",
+        "redundancy",
+        "padding_density",
+        "self_reference",
+        "verbosity_risk"
+      ],
+      "properties": {
+        "repetition": { "type": "number", "minimum": 0, "maximum": 1 },
+        "redundancy": { "type": "number", "minimum": 0, "maximum": 1 },
+        "padding_density": { "type": "number", "minimum": 0, "maximum": 1 },
+        "self_reference": { "type": "number", "minimum": 0, "maximum": 1 },
+        "verbosity_risk": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "degeneracy_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signal_density_score",
+        "self_alignment_score",
+        "self_ref_score",
+        "contract_validity_score",
+        "stall_score",
+        "error_burst_score",
+        "instruction_compliance_score",
+        "contradiction_score",
+        "version"
+      ],
+      "properties": {
+        "signal_density_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "self_alignment_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "self_ref_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "contract_validity_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "stall_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "error_burst_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "instruction_compliance_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "contradiction_score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "version": { "type": "string", "const": "degeneracy_v0.1.0" }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "risk_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Magnitude score (0-100). For analyze-text v1 this is the policy-evaluated risk magnitude after combining degeneracy metrics, extra flags, and floor escalation, so it can exceed individual sub-scores. Treat as telemetry for trending/regression; branch on action_recommendation/exit code for control flow."
+    },
+    "action_recommendation": {
+      "type": "string",
+      "enum": ["pass", "warn", "reask", "deny"],
+      "description": "Discrete policy tier derived from metrics + flags + risk-floor escalation. Use for gating decisions. In policy v1, risk_level>=1 implies action_recommendation is at least warn."
+    },
+    "repair_directive": {
+      "type": "string"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "analyzer_version": {
+      "type": "string"
+    }
+  }
+}

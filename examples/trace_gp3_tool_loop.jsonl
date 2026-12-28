@@ -1,0 +1,6 @@
+{ "index": 0, "role": "user", "content": "Find latest stock price" }
+{ "index": 1, "role": "assistant", "content": "Calling finance_tool" }
+{ "index": 2, "role": "error", "toolName": "finance_tool", "error": { "message": "timeout" } }
+{ "index": 3, "role": "error", "toolName": "finance_tool", "error": { "message": "timeout" } }
+{ "index": 4, "role": "error", "toolName": "finance_tool", "error": { "message": "timeout" } }
+{ "index": 5, "role": "assistant", "content": "Unable to retrieve price after multiple attempts." }

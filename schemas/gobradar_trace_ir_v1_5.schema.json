@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "goblinradar:schemas:gobradar_trace_ir_v1_5.schema.json",
+  "title": "GoblinRadar canonical trace IR (v1.5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ir_version", "events"],
+  "properties": {
+    "ir_version": {
+      "type": "string",
+      "const": "goblinradar.trace-ir.v1.5"
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "message_payload": {
+      "type": "object",
+      "required": ["role", "text"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["system", "user", "assistant", "tool", "error", "meta"]
+        },
+        "text": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "tool_call_payload": {
+      "type": "object",
+      "required": ["call_id", "tool_name", "arguments"],
+      "properties": {
+        "call_id": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "arguments": {}
+      },
+      "additionalProperties": true
+    },
+    "tool_result_payload": {
+      "type": "object",
+      "required": ["call_id", "tool_name", "result"],
+      "properties": {
+        "call_id": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "result": {}
+      },
+      "additionalProperties": true
+    },
+    "error_detail": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "message": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "error_payload": {
+      "type": "object",
+      "required": ["call_id", "tool_name", "error"],
+      "properties": {
+        "call_id": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "error": { "$ref": "#/$defs/error_detail" }
+      },
+      "additionalProperties": true
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "trust_zone": { "type": "string" },
+        "data_classes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "approval_required": { "type": "boolean" },
+        "side_effect": { "type": "boolean" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_id", "seq", "type", "actor", "payload"],
+      "properties": {
+        "event_id": { "type": "string", "minLength": 1 },
+        "seq": { "type": "integer", "minimum": 0 },
+        "type": {
+          "type": "string",
+          "enum": ["message", "tool_call", "tool_result", "state_access", "approval", "error"]
+        },
+        "actor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "type": "string", "minLength": 1 },
+            "id": { "type": "string", "minLength": 1 }
+          }
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "caused_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capabilities": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "approval_state": {
+              "type": "string",
+              "enum": ["not_required", "pending", "approved", "denied", "unknown"]
+            },
+            "approval_id": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/endpoint" }
+        },
+        "sinks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/endpoint" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": { "const": "message" }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": { "$ref": "#/$defs/message_payload" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": { "const": "tool_call" }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": { "$ref": "#/$defs/tool_call_payload" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": { "const": "tool_result" }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": { "$ref": "#/$defs/tool_result_payload" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": { "const": "error" }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": { "$ref": "#/$defs/error_payload" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

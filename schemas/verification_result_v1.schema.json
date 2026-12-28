@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "goblinradar:schemas:verification_result_v1.schema.json",
+  "title": "GoblinRadar VerificationResult (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "subject_kind",
+    "subject_hash",
+    "subject_hash_algorithm",
+    "canonicalization_id",
+    "verifier_id",
+    "verifier_version",
+    "native_report_schema",
+    "native_report_version",
+    "verdict",
+    "score",
+    "evidence_summary",
+    "native_report"
+  ],
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "const": "goblinradar.verification-result.v1"
+    },
+    "subject_kind": {
+      "type": "string",
+      "enum": ["answer", "trace", "artifact"]
+    },
+    "subject_hash": {
+      "type": "string"
+    },
+    "subject_hash_algorithm": {
+      "type": "string",
+      "const": "sha256"
+    },
+    "canonicalization_id": {
+      "type": "string",
+      "enum": [
+        "goblinradar.text.normalize.v1",
+        "goblinradar.trace.canonicalize.v1",
+        "goblinradar.trace.canonicalize.v2",
+        "goblinradar.artifact.dandy.v1"
+      ]
+    },
+    "verifier_id": {
+      "type": "string"
+    },
+    "verifier_version": {
+      "type": "string"
+    },
+    "native_report_schema": {
+      "type": "string",
+      "description": "Schema identifier of the embedded native GoblinRadar report."
+    },
+    "native_report_version": {
+      "type": ["string", "null"],
+      "description": "Native report version when present. Null when the native report does not expose a distinct report-version field."
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "warn", "reask", "rerun", "require_approval", "deny"]
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "evidence_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flag_ids",
+        "flag_count",
+        "evidence_count",
+        "max_severity",
+        "evidence_mode"
+      ],
+      "properties": {
+        "flag_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "flag_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_severity": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "evidence_mode": {
+          "type": "string",
+          "enum": ["flag_ids", "flag_objects"]
+        }
+      }
+    },
+    "native_report": {
+      "type": "object",
+      "description": "Opaque native GoblinRadar report governed by native_report_schema. This adapter preserves it intact and does not redefine its schema.",
+      "required": ["schema_version"],
+      "properties": {
+        "schema_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

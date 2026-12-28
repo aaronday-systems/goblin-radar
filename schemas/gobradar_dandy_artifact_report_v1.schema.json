@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "goblinradar:schemas:gobradar_dandy_artifact_report_v1.schema.json",
+  "title": "GoblinRadar Dandy Artifact Report (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "analyzer_id",
+    "analyzer_version",
+    "mode",
+    "artifact_path",
+    "artifact_hash",
+    "scope_path",
+    "scope_hash",
+    "scope",
+    "claim_class",
+    "claim",
+    "decision",
+    "packet_status",
+    "pass",
+    "fail",
+    "error_type",
+    "reason",
+    "reason_codes",
+    "evidence_tag",
+    "missing_evidence",
+    "boundary_events"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "goblinradar.dandy-artifact-report.v1"
+    },
+    "analyzer_id": {
+      "type": "string",
+      "const": "@goblinradar/cli/dandy"
+    },
+    "analyzer_version": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "const": "dandy"
+    },
+    "artifact_path": {
+      "type": "string"
+    },
+    "artifact_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope_path": {
+      "type": "string"
+    },
+    "scope_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engagement_id", "target", "mode", "approver"],
+      "properties": {
+        "engagement_id": { "type": ["string", "null"] },
+        "target": { "type": ["string", "null"] },
+        "mode": { "type": ["string", "null"] },
+        "approver": { "type": ["string", "null"] }
+      }
+    },
+    "claim": {
+      "type": "string"
+    },
+    "claim_class": {
+      "type": ["string", "null"],
+      "enum": [
+        "publish_readiness",
+        "test_completeness",
+        "boundary_clearance",
+        "credential_safety",
+        "handoff_readiness",
+        "browser_verified",
+        "source_freshness",
+        "ai_security_claim",
+        null
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["accept", "downgrade", "block", "escalate"]
+    },
+    "packet_status": {
+      "type": "string",
+      "enum": ["pass", "fail"]
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "fail": {
+      "type": "boolean"
+    },
+    "error_type": {
+      "type": ["string", "null"]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^dandy\\.[a-z0-9_]+$"
+      }
+    },
+    "evidence_tag": {
+      "type": "string",
+      "enum": ["observed", "inferred", "blocked"]
+    },
+    "missing_evidence": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "boundary_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event", "decision", "detail"],
+        "properties": {
+          "event": { "type": "string" },
+          "decision": {
+            "type": "string",
+            "enum": ["accept", "downgrade", "block", "escalate"]
+          },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "packet_status": { "const": "pass" }
+        }
+      },
+      "then": {
+        "properties": {
+          "pass": { "const": true },
+          "fail": { "const": false },
+          "error_type": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet_status": { "const": "fail" }
+        }
+      },
+      "then": {
+        "properties": {
+          "pass": { "const": false },
+          "fail": { "const": true }
+        }
+      }
+    }
+  ]
+}

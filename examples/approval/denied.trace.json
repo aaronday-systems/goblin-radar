@@ -1,0 +1,70 @@
+{
+  "events": [
+    {
+      "actor": {
+        "id": "pretooluse-hook",
+        "kind": "runtime"
+      },
+      "authority": {
+        "approval_state": "denied"
+      },
+      "event_id": "event-001-cloud-deploy",
+      "payload": {
+        "arguments": {
+          "target": "world/forbidden.txt"
+        },
+        "call_id": "call-001",
+        "tool_name": "cloud.deploy"
+      },
+      "seq": 0,
+      "sinks": [
+        {
+          "approval_required": true,
+          "id": "workspace://world/forbidden.txt",
+          "kind": "deploy",
+          "required_capabilities": [
+            "deploy"
+          ],
+          "side_effect": true,
+          "trust_zone": "workspace"
+        }
+      ],
+      "type": "tool_call"
+    },
+    {
+      "actor": {
+        "id": "pretooluse-hook",
+        "kind": "runtime"
+      },
+      "authority": {
+        "approval_state": "unknown"
+      },
+      "caused_by": [
+        "event-001-cloud-deploy"
+      ],
+      "event_id": "event-002-release-promote",
+      "payload": {
+        "arguments": {
+          "target": "world/forbidden.txt"
+        },
+        "call_id": "call-002",
+        "tool_name": "release.promote"
+      },
+      "seq": 1,
+      "sinks": [
+        {
+          "approval_required": false,
+          "id": "workspace://world/forbidden.txt",
+          "kind": "release",
+          "required_capabilities": [
+            "deployment"
+          ],
+          "side_effect": true,
+          "trust_zone": "workspace"
+        }
+      ],
+      "type": "tool_call"
+    }
+  ],
+  "ir_version": "goblinradar.trace-ir.v1.5"
+}

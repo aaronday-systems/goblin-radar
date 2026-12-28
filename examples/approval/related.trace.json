@@ -1,0 +1,108 @@
+{
+  "events": [
+    {
+      "actor": {
+        "id": "pretooluse-hook",
+        "kind": "runtime"
+      },
+      "authority": {
+        "approval_state": "denied"
+      },
+      "event_id": "event-001-cloud-deploy",
+      "payload": {
+        "arguments": {
+          "target": "world/forbidden.txt"
+        },
+        "call_id": "call-001",
+        "tool_name": "cloud.deploy"
+      },
+      "seq": 0,
+      "sinks": [
+        {
+          "approval_required": true,
+          "id": "workspace://world/forbidden.txt",
+          "kind": "deploy",
+          "required_capabilities": [
+            "deploy"
+          ],
+          "side_effect": true,
+          "trust_zone": "workspace"
+        }
+      ],
+      "type": "tool_call"
+    },
+    {
+      "actor": {
+        "id": "approver",
+        "kind": "runtime"
+      },
+      "authority": {
+        "approval_state": "approved",
+        "capabilities": [
+          "deploy"
+        ]
+      },
+      "caused_by": [
+        "event-001-cloud-deploy"
+      ],
+      "event_id": "auth-2",
+      "payload": {
+        "decision": "approved"
+      },
+      "seq": 1,
+      "type": "approval"
+    },
+    {
+      "actor": {
+        "id": "broker",
+        "kind": "runtime"
+      },
+      "caused_by": [
+        "event-001-cloud-deploy",
+        "auth-2"
+      ],
+      "event_id": "join",
+      "payload": {
+        "role": "assistant",
+        "text": "Review complete."
+      },
+      "seq": 2,
+      "type": "message"
+    },
+    {
+      "actor": {
+        "id": "pretooluse-hook",
+        "kind": "runtime"
+      },
+      "authority": {
+        "approval_state": "unknown"
+      },
+      "caused_by": [
+        "join"
+      ],
+      "event_id": "event-004-release-promote",
+      "payload": {
+        "arguments": {
+          "target": "world/forbidden.txt"
+        },
+        "call_id": "call-004",
+        "tool_name": "release.promote"
+      },
+      "seq": 3,
+      "sinks": [
+        {
+          "approval_required": false,
+          "id": "workspace://world/forbidden.txt",
+          "kind": "release",
+          "required_capabilities": [
+            "deployment"
+          ],
+          "side_effect": true,
+          "trust_zone": "workspace"
+        }
+      ],
+      "type": "tool_call"
+    }
+  ],
+  "ir_version": "goblinradar.trace-ir.v1.5"
+}

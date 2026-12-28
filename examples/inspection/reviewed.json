@@ -1,0 +1,72 @@
+{
+  "schema_version": "goblinradar.case-records.v1",
+  "as_of": "2026-12-17",
+  "subject": "office-B",
+  "sources": [
+    {
+      "id": "prior",
+      "origin": "Synthetic prior decision",
+      "observer": "Review office",
+      "date": "2026-09-10",
+      "text": "Office A admitted inventing mandatory fees.",
+      "type": "decision"
+    },
+    {
+      "id": "directory",
+      "origin": "Synthetic alias decision",
+      "observer": "Registrar",
+      "date": "2026-10-11",
+      "text": "The operators of A and B are the same person.",
+      "type": "identity"
+    },
+    {
+      "id": "work",
+      "origin": "Synthetic job sheet",
+      "observer": "Resident",
+      "date": "2026-12-15",
+      "text": "Tuesday inspection completed.",
+      "type": "issuer"
+    },
+    {
+      "id": "contract",
+      "origin": "Synthetic service agreement",
+      "observer": "Resident",
+      "date": "2026-09-01",
+      "text": "Annual price includes all inspection and compliance charges.",
+      "type": "agreement"
+    }
+  ],
+  "entries": [
+    {
+      "id": "act",
+      "kind": "deceit",
+      "actor": "office-A",
+      "source": "prior",
+      "quote": "Office A admitted inventing mandatory fees."
+    },
+    {
+      "id": "alias",
+      "kind": "identity",
+      "actor": "office-A",
+      "alias": "office-B",
+      "relation": "same_person",
+      "source": "directory",
+      "quote": "The operators of A and B are the same person."
+    },
+    {
+      "id": "event",
+      "kind": "fact",
+      "source": "work",
+      "quote": "Tuesday inspection completed.",
+      "request": "Your inspection was completed Tuesday"
+    },
+    {
+      "id": "fee",
+      "kind": "terms",
+      "basis": "included",
+      "source": "contract",
+      "quote": "Annual price includes all inspection and compliance charges.",
+      "request": "Our compliance fee of €85 is now compulsory"
+    }
+  ]
+}
