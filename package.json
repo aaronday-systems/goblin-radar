@@ -1,7 +1,7 @@
 {
   "name": "goblinradar",
   "private": true,
-  "version": "0.2.0-archive.1",
+  "version": "0.2.0-archive.2",
   "description": "Offline agent trace analysis, Dandy Highwayman and a record comparison",
   "license": "MIT",
   "engines": {"node": ">=22.14"},

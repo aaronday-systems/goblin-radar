@@ -19,7 +19,7 @@ To verify the downloaded bytes on macOS, run this beside the ZIP and its checksu
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-unzip goblinradar-0.2.0-archive.1.zip
+unzip goblinradar-0.2.0-archive.2.zip
 ```
 
 A checksum detects different bytes. It does not establish who produced the archive.

@@ -16,7 +16,7 @@ GoblinRadar checks a record for specific inconsistencies. **A `pass` does not me
 
 GoblinRadar reads a record of what an agent said and did. It began with a simpler problem: spotting answers that repeat themselves and tools that keep failing. Following a denied request through a change of tool turned out to be more interesting. The order of events alone can give the wrong answer.
 
-**Source archive · 0.2.0-archive.1 · [Aaron Day](https://github.com/aaronday-dev) · [MIT License](LICENSE)**
+**Source archive · 0.2.0-archive.2 · [Aaron Day](https://github.com/aaronday-dev) · [MIT License](LICENSE)**
 
 The MIT License covers Aaron Day’s code, examples and documentation in this archive. Bundled dependencies retain their [third-party notices and terms](THIRD_PARTY.txt).
 
@@ -41,6 +41,8 @@ Both traces end with `release.promote` after a denied `cloud.deploy`. Only one f
 | [Sibling](examples/approval/sibling.trace.json) | `"caused_by": []` | `deny` |
 
 A reader looking only for the latest deployment approval would accept both. Now [change the destination](examples/approval/moved.trace.json). The approval points to a request for `world/forbidden.txt`. The final call targets `world/other.txt`. GoblinRadar still returns `pass`. It misses the mismatch.
+
+On an approval event, `authority.approval_state` records the approval. If `payload.decision` is also present, the two must agree. The analyzer rejects a contradiction as invalid input rather than choosing one answer. A payload alone cannot grant approval, and an approval with no capabilities does not cover deployment.
 
 The caller supplies the events and links. GoblinRadar neither authenticates the record nor enforces the result.
 

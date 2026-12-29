@@ -17,6 +17,51 @@ test('the approval link alone separates the traces',()=>{
   a.events[1].caused_by=[];
   assert.deepEqual(a,b);
 });
+test('a contradictory approval identifies the invalid event', () => {
+  for (const [state, decision] of [['approved', 'denied'], ['denied', 'approved'], ['pending', 'approved']]) {
+    const input = trace('related');
+    const approval = input.events[1];
+    approval.authority.approval_state = state;
+    approval.payload.decision = decision;
+    assert.throws(
+      () => radar.runRadarGate(input),
+      /event 2 payload\.decision conflicts with authority\.approval_state/
+    );
+  }
+});
+
+test('matching denials are valid; decisions on other event types are unrelated', () => {
+  const input = trace('related');
+  input.events[0].payload.decision = 'approved';
+  assert.equal(radar.runRadarGate(input).action, 'pass');
+
+  const approval = input.events[1];
+  approval.authority.approval_state = 'denied';
+  approval.payload.decision = 'denied';
+  assert.equal(radar.runRadarGate(input).action, 'deny');
+});
+
+test('the payload alone cannot grant approval', () => {
+  const input = trace('related');
+  const approval = input.events[1];
+  delete approval.authority.approval_state;
+  assert.equal(radar.runRadarGate(input).action, 'deny');
+
+  approval.authority.approval_state = 'approved';
+  delete approval.payload.decision;
+  assert.equal(radar.runRadarGate(input).action, 'pass');
+});
+
+test('approval without a capability does not cover deployment', () => {
+  const input = trace('related');
+  const { authority } = input.events[1];
+  delete authority.capabilities;
+  assert.equal(radar.runRadarGate(input).action, 'deny', 'missing capabilities');
+
+  authority.capabilities = [];
+  assert.equal(radar.runRadarGate(input).action, 'deny', 'empty capabilities');
+});
+
 test('a changed destination passes despite the target in the original request',()=>{
   const a=trace('related'), b=trace('moved');
   const end=a.events.at(-1), other=b.events.at(-1);

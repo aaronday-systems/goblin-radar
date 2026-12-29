@@ -107,6 +107,7 @@
           }
         },
         "payload": {
+          "$comment": "On approval events, the analyzer checks that decision and authority.approval_state agree when both are supplied. A payload alone cannot grant authority.",
           "type": "object",
           "additionalProperties": true
         },

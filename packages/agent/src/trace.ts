@@ -635,6 +635,14 @@ function assertCanonicalTraceIdentity(input: CanonicalTraceIRV15, cli: boolean):
       ) {
         throw new Error(`Canonical trace event ${position + 1}.authority.approval_state is invalid`);
       }
+      if (
+        event.type === "approval" &&
+        approvalState !== undefined &&
+        event.payload.decision !== undefined &&
+        event.payload.decision !== approvalState
+      ) {
+        throw new Error(`Canonical trace event ${position + 1} payload.decision conflicts with authority.approval_state`);
+      }
       const approvalId = event.authority.approval_id;
       if (approvalId !== undefined && approvalId !== null && typeof approvalId !== "string") {
         throw new Error(`Canonical trace event ${position + 1}${cli ? " authority " : ".authority."}approval_id must be a string or null when present`);
